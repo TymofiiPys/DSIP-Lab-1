@@ -14,6 +14,13 @@ public class HSManager {
     public static void startElection(List<Integer> processIds) {
         threads = new ArrayList<>();
 
+        StringBuilder s = new StringBuilder();
+        s.append("List of IDs: ");
+        for (int id : processIds) {
+            s.append(id).append(' ');
+        }
+        System.out.println(s.toString());
+
         int n = processIds.size();
         for (int id : processIds) {
             threads.add(new HSThread(id));
@@ -21,8 +28,8 @@ public class HSManager {
 
         for (int i = 0; i < n; i++) {
             HSThread current = threads.get(i);
-            current.setLeftNeighbor(threads.get((i - 1 + n) % n));
-            current.setRightNeighbor(threads.get((i + 1) % n));
+            current.leftNeighbor(threads.get((i - 1 + n) % n));
+            current.rightNeighbor(threads.get((i + 1) % n));
         }
 
         System.out.println("Starting Election...");
@@ -35,9 +42,10 @@ public class HSManager {
         final int multiplier = 100;
 
         List<Integer> processIds = new ArrayList<>();
-        Random random = new Random(42L);
+        Random random = new Random(43L);
 
         processIds = random.ints(nProcesses, 1, nProcesses * multiplier).boxed().collect(Collectors.toList());
+
 
         startElection(processIds);
     }
