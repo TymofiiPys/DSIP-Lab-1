@@ -9,7 +9,6 @@ public class HSThread extends Thread {
     private final int threadId;
     private Message sendPlus;
     private Message sendMinus;
-    private Status status = Status.UNKNOWN;
     private int phase;
     private int replies = 0;
     public final BlockingQueue<Message> inbox = new LinkedBlockingQueue<>();
@@ -27,6 +26,7 @@ public class HSThread extends Thread {
 
     private void startPhase() {
         int hopCount = (int) Math.pow(2, phase);
+        HSManager.nRoundsHeld.compareAndSet(phase, phase + 1);
         replies = 0;
         System.out.println("Thread " + threadId + " starting phase " + phase + " (sending outbound message " + hopCount + " hops out)");
         sendPlus = new Message(threadId, Flag.OUT, hopCount);
@@ -35,23 +35,15 @@ public class HSThread extends Thread {
         sendLeft(sendMinus);
     }
 
-    private void trans() {
-        sendPlus = null;
-        sendMinus = null;
-
-//        Message m = inbox.take();
-        Message m = sendMinus;
-
-
-    }
-
     private void sendLeft(Message msg) {
         msg.from(Direction.RIGHT);
+        HSManager.nMessagesSent.getAndIncrement();
         leftNeighbor.inbox.add(msg);
     }
 
     private void sendRight(Message msg) {
         msg.from(Direction.LEFT);
+        HSManager.nMessagesSent.getAndIncrement();
         rightNeighbor.inbox.add(msg);
     }
 

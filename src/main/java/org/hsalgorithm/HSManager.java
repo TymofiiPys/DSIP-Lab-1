@@ -5,21 +5,23 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 public class HSManager {
-    private static List<HSThread> threads;
+
+    public static AtomicInteger nMessagesSent = new AtomicInteger(0);
+    public static AtomicInteger nRoundsHeld = new AtomicInteger(0);
 
     public static void startElection(List<Integer> processIds) {
-        threads = new ArrayList<>();
+        List<HSThread> threads = new ArrayList<>();
 
         StringBuilder s = new StringBuilder();
         s.append("List of IDs: ");
         for (int id : processIds) {
             s.append(id).append(' ');
         }
-        System.out.println(s.toString());
+        System.out.println(s);
 
         int n = processIds.size();
         for (int id : processIds) {
@@ -36,12 +38,20 @@ public class HSManager {
         for (var thread : threads) {
             thread.start();
         }
+
+        try {
+            for (var thread : threads) {
+                thread.join();
+            }
+            System.out.println("\nMessages sent: " + nMessagesSent.get());
+            System.out.println("Rounds held: " + nRoundsHeld.get());
+        } catch (InterruptedException _) {}
     }
 
     public static void startElection(int nProcesses) {
         final int multiplier = 100;
 
-        List<Integer> processIds = new ArrayList<>();
+        List<Integer> processIds;
         Random random = new Random(43L);
 
         processIds = random.ints(nProcesses, 1, nProcesses * multiplier).boxed().collect(Collectors.toList());
